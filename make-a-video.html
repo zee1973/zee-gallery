@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Make a video — Zeewaqar Husnain</title>
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --bg-elevated: #15151a;
+    --text: #f2f2f2;
+    --text-dim: #9a9aa3;
+    --border: #26262e;
+    --accent: #d9b35b;
+    --red: #ef1c24;
+    --green: #2fbf71;
+    --green-bg: rgba(47, 191, 113, 0.14);
+    --danger: #ff6b6b;
+    --danger-bg: rgba(239, 28, 36, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 80px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 44px; }
+  .brand { font-weight: 800; letter-spacing: 0.18em; font-size: 15px; color: var(--accent); text-decoration: none; }
+  .back { font-size: 14px; color: var(--text-dim); text-decoration: none; }
+  .back:hover { color: var(--text); }
+  h1 { font-size: clamp(34px, 7vw, 58px); line-height: 1.05; margin: 0 0 14px; letter-spacing: -0.02em; text-wrap: balance; }
+  h1 span { color: var(--red); }
+  .lede { font-size: 18px; color: var(--text-dim); max-width: 56ch; margin: 0 0 12px; }
+  .offer { display: inline-block; margin: 8px 0 34px; padding: 7px 14px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 14px; }
+  .offer:empty { display: none; }
+  .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .kind {
+    text-align: left; cursor: pointer; font: inherit; color: var(--text);
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px;
+    transition: border-color .15s, transform .15s;
+  }
+  .kind:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .kind[aria-pressed="true"] { border-color: var(--green); background: var(--green-bg); }
+  .kind b { display: block; font-size: 20px; margin-bottom: 6px; }
+  .kind small { color: var(--text-dim); font-size: 14.5px; }
+  .kind .tag { display: inline-block; font-size: 12px; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 10px; }
+  form { margin-top: 34px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 26px; min-width: 0; }
+  legend, .q { display: block; font-weight: 650; font-size: 16.5px; margin-bottom: 10px; padding: 0; }
+  .hint { color: var(--text-dim); font-size: 14px; margin: -4px 0 10px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { position: relative; }
+  .pill input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+  .pill span {
+    display: inline-block; padding: 9px 15px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg-elevated); font-size: 15px; transition: border-color .12s, background .12s;
+  }
+  .pill input:hover + span { border-color: var(--text-dim); }
+  .pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pill input:checked + span { border-color: var(--green); background: var(--green-bg); color: #b9f3d3; }
+  .pill input:checked + span::before { content: "\2713\00a0"; }
+  input[type="text"], input[type="email"], input[type="url"], textarea {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg-elevated);
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  ::placeholder { color: #6d6d77; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--text-dim); }
+  .check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--green); flex: none; }
+  .error {
+    display: none; margin: 0 0 22px; padding: 12px 14px; border-radius: 10px;
+    background: var(--danger-bg); border: 1px solid var(--red); color: var(--danger); font-size: 15px;
+  }
+  .error.on { display: block; }
+  .btn {
+    font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; padding: 14px 22px; border: 1px solid transparent;
+    background: var(--red); color: #fff; font-size: 16.5px; text-decoration: none; display: inline-block;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; border-color: var(--border); color: var(--text); }
+  .btn.gold { background: var(--accent); color: #17130a; }
+  .picked { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+  .picked span { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--green-bg); border: 1px solid var(--green); color: #b9f3d3; }
+  .done { display: none; margin-top: 34px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 24px 20px; }
+  .done.on { display: block; }
+  .done h2 { margin: 0 0 8px; font-size: 26px; }
+  .done pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 14px; color: var(--text-dim); font-family: ui-monospace, Consolas, monospace; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; }
+  .steps { margin: 60px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .steps li { border-top: 2px solid var(--border); padding-top: 14px; color: var(--text-dim); font-size: 15px; }
+  .steps b { display: block; color: var(--text); margin-bottom: 4px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/">ZEE</a>
+    <a class="back" href="/">&larr; Back to the gallery</a>
+  </div>
+
+  <h1>Make a <span>video</span></h1>
+  <p class="lede">A cinematic video made to order. Choose the kind you want, answer a few questions, and send it over.</p>
+  <div class="offer" id="offer"></div>
+
+  <div class="kinds" role="group" aria-label="Kind of video">
+    <button class="kind" type="button" data-kind="film" aria-pressed="false">
+      <span class="tag">OPTION 1</span>
+      <b>Cinematic video</b>
+      <small>An ad, a short film or a documentary-style piece, built from your idea or a video you like.</small>
+    </button>
+    <button class="kind" type="button" data-kind="music" aria-pressed="false">
+      <span class="tag">OPTION 2</span>
+      <b>Music video</b>
+      <small>A singer on screen performing your song, word for word. No song yet? One can be written for you.</small>
+    </button>
+  </div>
+
+  <form id="order" novalidate hidden>
+    <div class="error" id="error" role="alert"></div>
+
+    <div data-for="film">
+      <fieldset>
+        <label class="q" for="idea">What should the video be about?</label>
+        <textarea id="idea" name="Idea" placeholder="A perfume ad on a stormy rooftop at night"></textarea>
+      </fieldset>
+      <fieldset>
+        <label class="q" for="link">A video you like the look of (optional)</label>
+        <p class="hint">A link from Instagram, YouTube, TikTok, Facebook or anywhere else.</p>
+        <input type="url" id="link" name="Inspiration link" placeholder="https://www.instagram.com/p/...">
+      </fieldset>
+      <fieldset>
+        <legend>How long?</legend>
+        <div class="pills" data-name="Length">
+          <label class="pill"><input type="radio" name="film_len" value="30 seconds" checked><span>30 seconds</span></label>
+          <label class="pill"><input type="radio" name="film_len" value="60 seconds"><span>60 seconds</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Pace</legend>
+        <div class="pills" data-name="Pace">
+          <label class="pill"><input type="radio" name="film_pace" value="Fast" checked><span>Fast</span></label>
+          <label class="pill"><input type="radio" name="film_pace" value="Medium"><span>Medium</span></label>
+          <label class="pill"><input type="radio" name="film_pace" value="Slow"><span>Slow</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Any voice?</legend>
+        <div class="pills" data-name="Voice">
+          <label class="pill"><input type="radio" name="film_voice" value="Music and sound only" checked><span>Music and sound only</span></label>
+          <label class="pill"><input type="radio" name="film_voice" value="A narrator"><span>A narrator</span></label>
+          <label class="pill"><input type="radio" name="film_voice" value="One spoken line"><span>One spoken line</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div data-for="music">
+      <fieldset>
+        <legend>Do you have the song?</legend>
+        <div class="pills" data-name="Song">
+          <label class="pill"><input type="radio" name="song" value="I have the song" checked><span>I have the song</span></label>
+          <label class="pill"><input type="radio" name="song" value="Write a song for me"><span>Write a song for me</span></label>
+          <label class="pill"><input type="radio" name="song" value="I have lyrics, make the song"><span>I have lyrics, make the song</span></label>
+        </div>
+        <p class="hint" id="songHint" style="margin-top:10px">You'll send the song file along with your order in the next step.</p>
+      </fieldset>
+      <fieldset id="topicBox" hidden>
+        <label class="q" for="topic">What is the song about, or paste your lyrics</label>
+        <textarea id="topic" name="Song topic or lyrics" placeholder="Missing home in the monsoon"></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>Language</legend>
+        <div class="pills" data-name="Language">
+          <label class="pill"><input type="radio" name="lang" value="English" checked><span>English</span></label>
+          <label class="pill"><input type="radio" name="lang" value="Urdu"><span>Urdu</span></label>
+          <label class="pill"><input type="radio" name="lang" value="Hindi"><span>Hindi</span></label>
+          <label class="pill"><input type="radio" name="lang" value="Other"><span>Other</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Who sings on screen?</legend>
+        <div class="pills" data-name="Singer">
+          <label class="pill"><input type="radio" name="singer" value="A woman" checked><span>A woman</span></label>
+          <label class="pill"><input type="radio" name="singer" value="A man"><span>A man</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>How long should the video be?</legend>
+        <div class="pills" data-name="Video length">
+          <label class="pill"><input type="radio" name="mv_len" value="30 seconds"><span>30 seconds</span></label>
+          <label class="pill"><input type="radio" name="mv_len" value="1 minute" checked><span>1 minute</span></label>
+          <label class="pill"><input type="radio" name="mv_len" value="2 minutes"><span>2 minutes</span></label>
+          <label class="pill"><input type="radio" name="mv_len" value="3 minutes"><span>3 minutes</span></label>
+          <label class="pill"><input type="radio" name="mv_len" value="Full song"><span>Full song</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Look</legend>
+        <div class="pills" data-name="Look">
+          <label class="pill"><input type="radio" name="look" value="Realistic cinema" checked><span>Realistic cinema</span></label>
+          <label class="pill"><input type="radio" name="look" value="Retro film"><span>Retro film</span></label>
+          <label class="pill"><input type="radio" name="look" value="Anime or illustrated"><span>Anime or illustrated</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Lyrics on screen?</legend>
+        <div class="pills" data-name="Lyrics on screen">
+          <label class="pill"><input type="radio" name="captions" value="Yes" checked><span>Yes</span></label>
+          <label class="pill"><input type="radio" name="captions" value="No"><span>No</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <fieldset>
+      <legend>Shape</legend>
+      <div class="pills" data-name="Shape">
+        <label class="pill"><input type="radio" name="shape" value="Wide, for YouTube" checked><span>Wide, for YouTube</span></label>
+        <label class="pill"><input type="radio" name="shape" value="Vertical, for Shorts and Reels"><span>Vertical, for Shorts and Reels</span></label>
+        <label class="pill"><input type="radio" name="shape" value="Both"><span>Both</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <label class="q" for="notes">Anything else to add?</label>
+      <textarea id="notes" name="Notes" placeholder="Set it in Karachi at night, keep the ending calm"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <span class="q">Where should the video be sent?</span>
+      <div class="two">
+        <input type="text" id="name" name="Name" placeholder="Your name" autocomplete="name">
+        <input type="text" id="contact" name="Contact" placeholder="Email or WhatsApp number" autocomplete="email">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <label class="check"><input type="checkbox" id="rights"><span>I own, or have permission to use, the song, images and links I'm sending.</span></label>
+    </fieldset>
+
+    <button class="btn" type="submit">Review my order</button>
+  </form>
+
+  <section class="done" id="done" aria-live="polite">
+    <div class="picked" id="picked"></div>
+    <h2>Your order is ready to send</h2>
+    <p class="hint" id="sendHint" style="margin:0 0 12px"></p>
+    <pre id="summary"></pre>
+    <div class="actions">
+      <a class="btn" id="sendMail" hidden>Send by email</a>
+      <a class="btn gold" id="sendWa" target="_blank" rel="noopener" hidden>Send on WhatsApp</a>
+      <button class="btn ghost" type="button" id="copy">Copy order</button>
+      <button class="btn ghost" type="button" id="edit">Change something</button>
+    </div>
+  </section>
+
+  <ul class="steps">
+    <li><b>1. Tell me what you want</b>Pick the kind of video and answer the questions above.</li>
+    <li><b>2. Send your order</b>Along with your song, images or links, if you have any.</li>
+    <li><b>3. See a preview</b>You get a short preview to approve before the full video is made.</li>
+    <li><b>4. Receive the video</b>Delivered as an MP4, ready to post.</li>
+  </ul>
+</div>
+
+<script>
+  var CONFIG = {
+    email: "",
+    whatsapp: "",
+    offer: "Your first 15-second preview is free"
+  };
+
+  var kind = null;
+  var form = document.getElementById("order");
+  var errorBox = document.getElementById("error");
+  var done = document.getElementById("done");
+  var offer = document.getElementById("offer");
+  offer.textContent = CONFIG.offer;
+
+  function showKind(k) {
+    kind = k;
+    document.querySelectorAll(".kind").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.kind === k ? "true" : "false");
+    });
+    document.querySelectorAll("[data-for]").forEach(function (el) { el.hidden = el.dataset.for !== k; });
+    form.hidden = false;
+    done.classList.remove("on");
+    errorBox.classList.remove("on");
+    form.scrollIntoView({ block: "start" });
+  }
+  document.querySelectorAll(".kind").forEach(function (b) {
+    b.addEventListener("click", function () { showKind(b.dataset.kind); });
+  });
+
+  function syncSong() {
+    var v = form.querySelector('input[name="song"]:checked').value;
+    document.getElementById("topicBox").hidden = v === "I have the song";
+    document.getElementById("songHint").hidden = v !== "I have the song";
+  }
+  form.querySelectorAll('input[name="song"]').forEach(function (r) { r.addEventListener("change", syncSong); });
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  function collect() {
+    var rows = [["Kind", kind === "music" ? "Music video" : "Cinematic video"]];
+    var scope = form.querySelector('[data-for="' + kind + '"]');
+    if (kind === "film") {
+      rows.push(["Idea", val("idea")]);
+      if (val("link")) rows.push(["Inspiration link", val("link")]);
+    }
+    scope.querySelectorAll(".pills").forEach(function (p) {
+      var c = p.querySelector("input:checked");
+      if (c) rows.push([p.dataset.name, c.value]);
+    });
+    if (kind === "music" && !document.getElementById("topicBox").hidden) rows.push(["Song topic or lyrics", val("topic")]);
+    rows.push(["Shape", form.querySelector('input[name="shape"]:checked').value]);
+    if (val("notes")) rows.push(["Notes", val("notes")]);
+    rows.push(["Name", val("name")]);
+    rows.push(["Contact", val("contact")]);
+    return rows;
+  }
+
+  function validate() {
+    var missing = [];
+    if (kind === "film" && !val("idea") && !val("link")) missing.push("say what the video is about, or paste a link");
+    if (kind === "music" && !document.getElementById("topicBox").hidden && !val("topic")) missing.push("say what the song is about, or paste your lyrics");
+    if (val("link") && !/^https?:\/\/\S+\.\S+/.test(val("link"))) missing.push("check the link, it should start with https://");
+    if (!val("name")) missing.push("add your name");
+    if (!val("contact")) missing.push("add an email or WhatsApp number");
+    if (!document.getElementById("rights").checked) missing.push("tick the permission box");
+    return missing;
+  }
+
+  form.addEventListener("input", function () { errorBox.classList.remove("on"); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var missing = validate();
+    if (missing.length) {
+      errorBox.textContent = "Almost there. Please " + missing.join(", ") + ".";
+      errorBox.classList.add("on");
+      errorBox.scrollIntoView({ block: "center" });
+      return;
+    }
+    var rows = collect();
+    var text = "NEW VIDEO ORDER\n\n" + rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n");
+    document.getElementById("summary").textContent = text;
+
+    var picked = document.getElementById("picked");
+    picked.textContent = "";
+    rows.slice(0, -2).forEach(function (r) {
+      if (r[1].length > 34) return;
+      var s = document.createElement("span");
+      s.textContent = "✓ " + r[1];
+      picked.appendChild(s);
+    });
+
+    var mail = document.getElementById("sendMail");
+    var wa = document.getElementById("sendWa");
+    mail.hidden = !CONFIG.email;
+    wa.hidden = !CONFIG.whatsapp;
+    if (CONFIG.email) {
+      mail.href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Video order from " + val("name")) + "&body=" + encodeURIComponent(text);
+    }
+    if (CONFIG.whatsapp) {
+      wa.href = "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(text);
+    }
+    var needsFile = kind === "music" && form.querySelector('input[name="song"]:checked').value === "I have the song";
+    document.getElementById("sendHint").textContent =
+      (CONFIG.email || CONFIG.whatsapp ? "Press a button below to send it. " : "Copy the order below and send it over. ") +
+      (needsFile ? "Attach your song file to the same message." : "Attach any images you want used to the same message.");
+
+    form.hidden = true;
+    done.classList.add("on");
+    done.scrollIntoView({ block: "start" });
+  });
+
+  document.getElementById("edit").addEventListener("click", function () {
+    done.classList.remove("on");
+    form.hidden = false;
+    form.scrollIntoView({ block: "start" });
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this;
+    var text = document.getElementById("summary").textContent;
+    function ok() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy order"; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, function () {});
+    } else {
+      var t = document.createElement("textarea");
+      t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); ok(); } catch (err) {}
+      t.remove();
+    }
+  });
+</script>
+</body>
+</html>
